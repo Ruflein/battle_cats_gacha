@@ -1,0 +1,16 @@
+{
+  "name": "battle_cats_gacha",
+  "version": "1.0.0",
+  "private": true,
+  "description": "貓咪大戰爭（日版）轉蛋預測！",
+  "license": "Apache-2.0",
+  "scripts": {
+    "update": "node update_data.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "js-yaml": "^5.5.1"
+  }
+}

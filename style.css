@@ -1,0 +1,626 @@
+/* style.css：網站的樣子
+   段落順序：顏色 → 整頁 → 標題 → 輸入區 → 表格 → 載入失敗 → 頁尾 → 固定按鈕和購物車 → 面板 → 動畫 */
+
+/* ==== 顏色 ==== */
+
+/* 主題切換時顏色慢慢變過去：把主要的顏色變數登記成「顏色」，瀏覽器才能讓它們漸變（約 0.2 秒） */
+@property --bg { syntax: "<color>"; inherits: true; initial-value: #231a2e; }
+@property --bg2 { syntax: "<color>"; inherits: true; initial-value: #2f2340; }
+@property --ink { syntax: "<color>"; inherits: true; initial-value: #fff8ec; }
+@property --mute { syntax: "<color>"; inherits: true; initial-value: #c8b8de; }
+@property --line { syntax: "<color>"; inherits: true; initial-value: #0f0a16; }
+@property --card { syntax: "<color>"; inherits: true; initial-value: #3b2d52; }
+@property --path { syntax: "<color>"; inherits: true; initial-value: #5ee08a; }
+
+/* 深色主題（預設）
+   bg 頁面底色、bg2 漸層的亮處、ink 文字、mute 淡色文字、line 框線和影子、card 卡片底色、accent 黃色重點
+   reroll「重」的標記色（避開稀有度用過的顏色）、path 點格子後的路線
+   r3～r5 激稀有、超激、傳說的顏色，後面加 t 的是放在這個顏色上面的文字色 */
+:root {
+  color-scheme: dark;
+  --bg: #231a2e;
+  --bg2: #2f2340;
+  --ink: #fff8ec;
+  --mute: #c8b8de;
+  --line: #0f0a16;
+  --card: #3b2d52;
+  --accent: #ffb627;
+  --reroll: #4fc3ff; --rerollt: #06202e;
+  --path: #5ee08a;
+  --r3: #ffd34d;
+  --r4: #ff6b6b; --r4t: #2b0505;
+  --r5: #a98bff;
+  /* 背景的貓足跡：黃橘色 #E8A33D，30% 透明度 */
+  --trail-a: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='440' height='290'%3E%3Cg fill='%23E8A33D' fill-opacity='0.30'%3E%3Cg transform='translate(15.7 268.6) rotate(17.3) scale(0.63)'%3E%3Cellipse cy='7' rx='9' ry='7'/%3E%3Ccircle cx='-10.5' cy='-3' r='3.8'/%3E%3Ccircle cx='-4.5' cy='-10' r='3.8'/%3E%3Ccircle cx='4.5' cy='-10' r='3.8'/%3E%3Ccircle cx='10.5' cy='-3' r='3.8'/%3E%3C/g%3E%3Cg transform='translate(54.5 218.6) rotate(32.5) scale(0.65)'%3E%3Cellipse cy='7' rx='9' ry='7'/%3E%3Ccircle cx='-10.5' cy='-3' r='3.8'/%3E%3Ccircle cx='-4.5' cy='-10' r='3.8'/%3E%3Ccircle cx='4.5' cy='-10' r='3.8'/%3E%3Ccircle cx='10.5' cy='-3' r='3.8'/%3E%3C/g%3E%3Cg transform='translate(72.8 157.8) rotate(31.1) scale(0.60)'%3E%3Cellipse cy='7' rx='9' ry='7'/%3E%3Ccircle cx='-10.5' cy='-3' r='3.8'/%3E%3Ccircle cx='-4.5' cy='-10' r='3.8'/%3E%3Ccircle cx='4.5' cy='-10' r='3.8'/%3E%3Ccircle cx='10.5' cy='-3' r='3.8'/%3E%3C/g%3E%3Cg transform='translate(130.7 128.1) rotate(62.2) scale(0.59)'%3E%3Cellipse cy='7' rx='9' ry='7'/%3E%3Ccircle cx='-10.5' cy='-3' r='3.8'/%3E%3Ccircle cx='-4.5' cy='-10' r='3.8'/%3E%3Ccircle cx='4.5' cy='-10' r='3.8'/%3E%3Ccircle cx='10.5' cy='-3' r='3.8'/%3E%3C/g%3E%3Cg transform='translate(173.7 79.6) rotate(55.0) scale(0.65)'%3E%3Cellipse cy='7' rx='9' ry='7'/%3E%3Ccircle cx='-10.5' cy='-3' r='3.8'/%3E%3Ccircle cx='-4.5' cy='-10' r='3.8'/%3E%3Ccircle cx='4.5' cy='-10' r='3.8'/%3E%3Ccircle cx='10.5' cy='-3' r='3.8'/%3E%3C/g%3E%3Cg transform='translate(236.9 70.7) rotate(74.1) scale(0.64)'%3E%3Cellipse cy='7' rx='9' ry='7'/%3E%3Ccircle cx='-10.5' cy='-3' r='3.8'/%3E%3Ccircle cx='-4.5' cy='-10' r='3.8'/%3E%3Ccircle cx='4.5' cy='-10' r='3.8'/%3E%3Ccircle cx='10.5' cy='-3' r='3.8'/%3E%3C/g%3E%3Cg transform='translate(292.0 36.7) rotate(74.8) scale(0.59)'%3E%3Cellipse cy='7' rx='9' ry='7'/%3E%3Ccircle cx='-10.5' cy='-3' r='3.8'/%3E%3Ccircle cx='-4.5' cy='-10' r='3.8'/%3E%3Ccircle cx='4.5' cy='-10' r='3.8'/%3E%3Ccircle cx='10.5' cy='-3' r='3.8'/%3E%3C/g%3E%3Cg transform='translate(356.3 42.4) rotate(84.2) scale(0.61)'%3E%3Cellipse cy='7' rx='9' ry='7'/%3E%3Ccircle cx='-10.5' cy='-3' r='3.8'/%3E%3Ccircle cx='-4.5' cy='-10' r='3.8'/%3E%3Ccircle cx='4.5' cy='-10' r='3.8'/%3E%3Ccircle cx='10.5' cy='-3' r='3.8'/%3E%3C/g%3E%3Cg transform='translate(413.7 14.6) rotate(74.2) scale(0.66)'%3E%3Cellipse cy='7' rx='9' ry='7'/%3E%3Ccircle cx='-10.5' cy='-3' r='3.8'/%3E%3Ccircle cx='-4.5' cy='-10' r='3.8'/%3E%3Ccircle cx='4.5' cy='-10' r='3.8'/%3E%3Ccircle cx='10.5' cy='-3' r='3.8'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  --trail-b: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='430'%3E%3Cg fill='%23E8A33D' fill-opacity='0.30'%3E%3Cg transform='translate(121.1 413.3) rotate(-11.5) scale(0.65)'%3E%3Cellipse cy='7' rx='9' ry='7'/%3E%3Ccircle cx='-10.5' cy='-3' r='3.8'/%3E%3Ccircle cx='-4.5' cy='-10' r='3.8'/%3E%3Ccircle cx='4.5' cy='-10' r='3.8'/%3E%3Ccircle cx='10.5' cy='-3' r='3.8'/%3E%3C/g%3E%3Cg transform='translate(130.4 347.7) rotate(-4.0) scale(0.63)'%3E%3Cellipse cy='7' rx='9' ry='7'/%3E%3Ccircle cx='-10.5' cy='-3' r='3.8'/%3E%3Ccircle cx='-4.5' cy='-10' r='3.8'/%3E%3Ccircle cx='4.5' cy='-10' r='3.8'/%3E%3Ccircle cx='10.5' cy='-3' r='3.8'/%3E%3C/g%3E%3Cg transform='translate(97.7 287.1) rotate(-23.9) scale(0.58)'%3E%3Cellipse cy='7' rx='9' ry='7'/%3E%3Ccircle cx='-10.5' cy='-3' r='3.8'/%3E%3Ccircle cx='-4.5' cy='-10' r='3.8'/%3E%3Ccircle cx='4.5' cy='-10' r='3.8'/%3E%3Ccircle cx='10.5' cy='-3' r='3.8'/%3E%3C/g%3E%3Cg transform='translate(96.1 220.4) rotate(-9.1) scale(0.62)'%3E%3Cellipse cy='7' rx='9' ry='7'/%3E%3Ccircle cx='-10.5' cy='-3' r='3.8'/%3E%3Ccircle cx='-4.5' cy='-10' r='3.8'/%3E%3Ccircle cx='4.5' cy='-10' r='3.8'/%3E%3Ccircle cx='10.5' cy='-3' r='3.8'/%3E%3C/g%3E%3Cg transform='translate(58.5 163.8) rotate(-26.4) scale(0.66)'%3E%3Cellipse cy='7' rx='9' ry='7'/%3E%3Ccircle cx='-10.5' cy='-3' r='3.8'/%3E%3Ccircle cx='-4.5' cy='-10' r='3.8'/%3E%3Ccircle cx='4.5' cy='-10' r='3.8'/%3E%3Ccircle cx='10.5' cy='-3' r='3.8'/%3E%3C/g%3E%3Cg transform='translate(55.7 96.1) rotate(-10.6) scale(0.61)'%3E%3Cellipse cy='7' rx='9' ry='7'/%3E%3Ccircle cx='-10.5' cy='-3' r='3.8'/%3E%3Ccircle cx='-4.5' cy='-10' r='3.8'/%3E%3Ccircle cx='4.5' cy='-10' r='3.8'/%3E%3Ccircle cx='10.5' cy='-3' r='3.8'/%3E%3C/g%3E%3Cg transform='translate(21.1 38.5) rotate(-18.7) scale(0.58)'%3E%3Cellipse cy='7' rx='9' ry='7'/%3E%3Ccircle cx='-10.5' cy='-3' r='3.8'/%3E%3Ccircle cx='-4.5' cy='-10' r='3.8'/%3E%3Ccircle cx='4.5' cy='-10' r='3.8'/%3E%3Ccircle cx='10.5' cy='-3' r='3.8'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  /* 捲軸滑塊：淡紫（--mute 的顏色，45%） */
+  --sb: rgba(200, 184, 222, .45);
+}
+
+/* 淺色主題：手機或電腦設定成淺色、而且沒有手動選深色時 */
+@media (prefers-color-scheme: light) {
+  :root:not([data-t="dark"]) {
+    color-scheme: light;
+    --bg: #fff6e0;
+    --bg2: #ffe9b8;
+    --ink: #2a1c10;
+    --mute: #7a6550;
+    --line: #2a1c10;
+    --card: #fffdf7;
+    --r3: #e0a800; --r4: #e03b3b; --r5: #7a5cff;
+    --reroll: #1d8fe0; --rerollt: #ffffff;
+    --path: #1fa855;
+    /* 背景的貓足跡：黃橘色 #E8A33D，38% 透明度 */
+    --trail-a: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='440' height='290'%3E%3Cg fill='%23E8A33D' fill-opacity='0.38'%3E%3Cg transform='translate(15.7 268.6) rotate(17.3) scale(0.63)'%3E%3Cellipse cy='7' rx='9' ry='7'/%3E%3Ccircle cx='-10.5' cy='-3' r='3.8'/%3E%3Ccircle cx='-4.5' cy='-10' r='3.8'/%3E%3Ccircle cx='4.5' cy='-10' r='3.8'/%3E%3Ccircle cx='10.5' cy='-3' r='3.8'/%3E%3C/g%3E%3Cg transform='translate(54.5 218.6) rotate(32.5) scale(0.65)'%3E%3Cellipse cy='7' rx='9' ry='7'/%3E%3Ccircle cx='-10.5' cy='-3' r='3.8'/%3E%3Ccircle cx='-4.5' cy='-10' r='3.8'/%3E%3Ccircle cx='4.5' cy='-10' r='3.8'/%3E%3Ccircle cx='10.5' cy='-3' r='3.8'/%3E%3C/g%3E%3Cg transform='translate(72.8 157.8) rotate(31.1) scale(0.60)'%3E%3Cellipse cy='7' rx='9' ry='7'/%3E%3Ccircle cx='-10.5' cy='-3' r='3.8'/%3E%3Ccircle cx='-4.5' cy='-10' r='3.8'/%3E%3Ccircle cx='4.5' cy='-10' r='3.8'/%3E%3Ccircle cx='10.5' cy='-3' r='3.8'/%3E%3C/g%3E%3Cg transform='translate(130.7 128.1) rotate(62.2) scale(0.59)'%3E%3Cellipse cy='7' rx='9' ry='7'/%3E%3Ccircle cx='-10.5' cy='-3' r='3.8'/%3E%3Ccircle cx='-4.5' cy='-10' r='3.8'/%3E%3Ccircle cx='4.5' cy='-10' r='3.8'/%3E%3Ccircle cx='10.5' cy='-3' r='3.8'/%3E%3C/g%3E%3Cg transform='translate(173.7 79.6) rotate(55.0) scale(0.65)'%3E%3Cellipse cy='7' rx='9' ry='7'/%3E%3Ccircle cx='-10.5' cy='-3' r='3.8'/%3E%3Ccircle cx='-4.5' cy='-10' r='3.8'/%3E%3Ccircle cx='4.5' cy='-10' r='3.8'/%3E%3Ccircle cx='10.5' cy='-3' r='3.8'/%3E%3C/g%3E%3Cg transform='translate(236.9 70.7) rotate(74.1) scale(0.64)'%3E%3Cellipse cy='7' rx='9' ry='7'/%3E%3Ccircle cx='-10.5' cy='-3' r='3.8'/%3E%3Ccircle cx='-4.5' cy='-10' r='3.8'/%3E%3Ccircle cx='4.5' cy='-10' r='3.8'/%3E%3Ccircle cx='10.5' cy='-3' r='3.8'/%3E%3C/g%3E%3Cg transform='translate(292.0 36.7) rotate(74.8) scale(0.59)'%3E%3Cellipse cy='7' rx='9' ry='7'/%3E%3Ccircle cx='-10.5' cy='-3' r='3.8'/%3E%3Ccircle cx='-4.5' cy='-10' r='3.8'/%3E%3Ccircle cx='4.5' cy='-10' r='3.8'/%3E%3Ccircle cx='10.5' cy='-3' r='3.8'/%3E%3C/g%3E%3Cg transform='translate(356.3 42.4) rotate(84.2) scale(0.61)'%3E%3Cellipse cy='7' rx='9' ry='7'/%3E%3Ccircle cx='-10.5' cy='-3' r='3.8'/%3E%3Ccircle cx='-4.5' cy='-10' r='3.8'/%3E%3Ccircle cx='4.5' cy='-10' r='3.8'/%3E%3Ccircle cx='10.5' cy='-3' r='3.8'/%3E%3C/g%3E%3Cg transform='translate(413.7 14.6) rotate(74.2) scale(0.66)'%3E%3Cellipse cy='7' rx='9' ry='7'/%3E%3Ccircle cx='-10.5' cy='-3' r='3.8'/%3E%3Ccircle cx='-4.5' cy='-10' r='3.8'/%3E%3Ccircle cx='4.5' cy='-10' r='3.8'/%3E%3Ccircle cx='10.5' cy='-3' r='3.8'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    --trail-b: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='430'%3E%3Cg fill='%23E8A33D' fill-opacity='0.38'%3E%3Cg transform='translate(121.1 413.3) rotate(-11.5) scale(0.65)'%3E%3Cellipse cy='7' rx='9' ry='7'/%3E%3Ccircle cx='-10.5' cy='-3' r='3.8'/%3E%3Ccircle cx='-4.5' cy='-10' r='3.8'/%3E%3Ccircle cx='4.5' cy='-10' r='3.8'/%3E%3Ccircle cx='10.5' cy='-3' r='3.8'/%3E%3C/g%3E%3Cg transform='translate(130.4 347.7) rotate(-4.0) scale(0.63)'%3E%3Cellipse cy='7' rx='9' ry='7'/%3E%3Ccircle cx='-10.5' cy='-3' r='3.8'/%3E%3Ccircle cx='-4.5' cy='-10' r='3.8'/%3E%3Ccircle cx='4.5' cy='-10' r='3.8'/%3E%3Ccircle cx='10.5' cy='-3' r='3.8'/%3E%3C/g%3E%3Cg transform='translate(97.7 287.1) rotate(-23.9) scale(0.58)'%3E%3Cellipse cy='7' rx='9' ry='7'/%3E%3Ccircle cx='-10.5' cy='-3' r='3.8'/%3E%3Ccircle cx='-4.5' cy='-10' r='3.8'/%3E%3Ccircle cx='4.5' cy='-10' r='3.8'/%3E%3Ccircle cx='10.5' cy='-3' r='3.8'/%3E%3C/g%3E%3Cg transform='translate(96.1 220.4) rotate(-9.1) scale(0.62)'%3E%3Cellipse cy='7' rx='9' ry='7'/%3E%3Ccircle cx='-10.5' cy='-3' r='3.8'/%3E%3Ccircle cx='-4.5' cy='-10' r='3.8'/%3E%3Ccircle cx='4.5' cy='-10' r='3.8'/%3E%3Ccircle cx='10.5' cy='-3' r='3.8'/%3E%3C/g%3E%3Cg transform='translate(58.5 163.8) rotate(-26.4) scale(0.66)'%3E%3Cellipse cy='7' rx='9' ry='7'/%3E%3Ccircle cx='-10.5' cy='-3' r='3.8'/%3E%3Ccircle cx='-4.5' cy='-10' r='3.8'/%3E%3Ccircle cx='4.5' cy='-10' r='3.8'/%3E%3Ccircle cx='10.5' cy='-3' r='3.8'/%3E%3C/g%3E%3Cg transform='translate(55.7 96.1) rotate(-10.6) scale(0.61)'%3E%3Cellipse cy='7' rx='9' ry='7'/%3E%3Ccircle cx='-10.5' cy='-3' r='3.8'/%3E%3Ccircle cx='-4.5' cy='-10' r='3.8'/%3E%3Ccircle cx='4.5' cy='-10' r='3.8'/%3E%3Ccircle cx='10.5' cy='-3' r='3.8'/%3E%3C/g%3E%3Cg transform='translate(21.1 38.5) rotate(-18.7) scale(0.58)'%3E%3Cellipse cy='7' rx='9' ry='7'/%3E%3Ccircle cx='-10.5' cy='-3' r='3.8'/%3E%3Ccircle cx='-4.5' cy='-10' r='3.8'/%3E%3Ccircle cx='4.5' cy='-10' r='3.8'/%3E%3Ccircle cx='10.5' cy='-3' r='3.8'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    /* 捲軸滑塊：紫（--r5 的顏色，45%） */
+    --sb: rgba(122, 92, 255, .45);
+  }
+}
+
+/* 淺色主題：右上角手動選了淺色時（內容跟上面那組一樣） */
+:root[data-t="light"] {
+  color-scheme: light;
+  --bg: #fff6e0;
+  --bg2: #ffe9b8;
+  --ink: #2a1c10;
+  --mute: #7a6550;
+  --line: #2a1c10;
+  --card: #fffdf7;
+  --r3: #e0a800; --r4: #e03b3b; --r5: #7a5cff;
+  --reroll: #1d8fe0; --rerollt: #ffffff;
+  --path: #1fa855;
+  /* 背景的貓足跡：黃橘色 #E8A33D，38% 透明度 */
+  --trail-a: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='440' height='290'%3E%3Cg fill='%23E8A33D' fill-opacity='0.38'%3E%3Cg transform='translate(15.7 268.6) rotate(17.3) scale(0.63)'%3E%3Cellipse cy='7' rx='9' ry='7'/%3E%3Ccircle cx='-10.5' cy='-3' r='3.8'/%3E%3Ccircle cx='-4.5' cy='-10' r='3.8'/%3E%3Ccircle cx='4.5' cy='-10' r='3.8'/%3E%3Ccircle cx='10.5' cy='-3' r='3.8'/%3E%3C/g%3E%3Cg transform='translate(54.5 218.6) rotate(32.5) scale(0.65)'%3E%3Cellipse cy='7' rx='9' ry='7'/%3E%3Ccircle cx='-10.5' cy='-3' r='3.8'/%3E%3Ccircle cx='-4.5' cy='-10' r='3.8'/%3E%3Ccircle cx='4.5' cy='-10' r='3.8'/%3E%3Ccircle cx='10.5' cy='-3' r='3.8'/%3E%3C/g%3E%3Cg transform='translate(72.8 157.8) rotate(31.1) scale(0.60)'%3E%3Cellipse cy='7' rx='9' ry='7'/%3E%3Ccircle cx='-10.5' cy='-3' r='3.8'/%3E%3Ccircle cx='-4.5' cy='-10' r='3.8'/%3E%3Ccircle cx='4.5' cy='-10' r='3.8'/%3E%3Ccircle cx='10.5' cy='-3' r='3.8'/%3E%3C/g%3E%3Cg transform='translate(130.7 128.1) rotate(62.2) scale(0.59)'%3E%3Cellipse cy='7' rx='9' ry='7'/%3E%3Ccircle cx='-10.5' cy='-3' r='3.8'/%3E%3Ccircle cx='-4.5' cy='-10' r='3.8'/%3E%3Ccircle cx='4.5' cy='-10' r='3.8'/%3E%3Ccircle cx='10.5' cy='-3' r='3.8'/%3E%3C/g%3E%3Cg transform='translate(173.7 79.6) rotate(55.0) scale(0.65)'%3E%3Cellipse cy='7' rx='9' ry='7'/%3E%3Ccircle cx='-10.5' cy='-3' r='3.8'/%3E%3Ccircle cx='-4.5' cy='-10' r='3.8'/%3E%3Ccircle cx='4.5' cy='-10' r='3.8'/%3E%3Ccircle cx='10.5' cy='-3' r='3.8'/%3E%3C/g%3E%3Cg transform='translate(236.9 70.7) rotate(74.1) scale(0.64)'%3E%3Cellipse cy='7' rx='9' ry='7'/%3E%3Ccircle cx='-10.5' cy='-3' r='3.8'/%3E%3Ccircle cx='-4.5' cy='-10' r='3.8'/%3E%3Ccircle cx='4.5' cy='-10' r='3.8'/%3E%3Ccircle cx='10.5' cy='-3' r='3.8'/%3E%3C/g%3E%3Cg transform='translate(292.0 36.7) rotate(74.8) scale(0.59)'%3E%3Cellipse cy='7' rx='9' ry='7'/%3E%3Ccircle cx='-10.5' cy='-3' r='3.8'/%3E%3Ccircle cx='-4.5' cy='-10' r='3.8'/%3E%3Ccircle cx='4.5' cy='-10' r='3.8'/%3E%3Ccircle cx='10.5' cy='-3' r='3.8'/%3E%3C/g%3E%3Cg transform='translate(356.3 42.4) rotate(84.2) scale(0.61)'%3E%3Cellipse cy='7' rx='9' ry='7'/%3E%3Ccircle cx='-10.5' cy='-3' r='3.8'/%3E%3Ccircle cx='-4.5' cy='-10' r='3.8'/%3E%3Ccircle cx='4.5' cy='-10' r='3.8'/%3E%3Ccircle cx='10.5' cy='-3' r='3.8'/%3E%3C/g%3E%3Cg transform='translate(413.7 14.6) rotate(74.2) scale(0.66)'%3E%3Cellipse cy='7' rx='9' ry='7'/%3E%3Ccircle cx='-10.5' cy='-3' r='3.8'/%3E%3Ccircle cx='-4.5' cy='-10' r='3.8'/%3E%3Ccircle cx='4.5' cy='-10' r='3.8'/%3E%3Ccircle cx='10.5' cy='-3' r='3.8'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  --trail-b: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='430'%3E%3Cg fill='%23E8A33D' fill-opacity='0.38'%3E%3Cg transform='translate(121.1 413.3) rotate(-11.5) scale(0.65)'%3E%3Cellipse cy='7' rx='9' ry='7'/%3E%3Ccircle cx='-10.5' cy='-3' r='3.8'/%3E%3Ccircle cx='-4.5' cy='-10' r='3.8'/%3E%3Ccircle cx='4.5' cy='-10' r='3.8'/%3E%3Ccircle cx='10.5' cy='-3' r='3.8'/%3E%3C/g%3E%3Cg transform='translate(130.4 347.7) rotate(-4.0) scale(0.63)'%3E%3Cellipse cy='7' rx='9' ry='7'/%3E%3Ccircle cx='-10.5' cy='-3' r='3.8'/%3E%3Ccircle cx='-4.5' cy='-10' r='3.8'/%3E%3Ccircle cx='4.5' cy='-10' r='3.8'/%3E%3Ccircle cx='10.5' cy='-3' r='3.8'/%3E%3C/g%3E%3Cg transform='translate(97.7 287.1) rotate(-23.9) scale(0.58)'%3E%3Cellipse cy='7' rx='9' ry='7'/%3E%3Ccircle cx='-10.5' cy='-3' r='3.8'/%3E%3Ccircle cx='-4.5' cy='-10' r='3.8'/%3E%3Ccircle cx='4.5' cy='-10' r='3.8'/%3E%3Ccircle cx='10.5' cy='-3' r='3.8'/%3E%3C/g%3E%3Cg transform='translate(96.1 220.4) rotate(-9.1) scale(0.62)'%3E%3Cellipse cy='7' rx='9' ry='7'/%3E%3Ccircle cx='-10.5' cy='-3' r='3.8'/%3E%3Ccircle cx='-4.5' cy='-10' r='3.8'/%3E%3Ccircle cx='4.5' cy='-10' r='3.8'/%3E%3Ccircle cx='10.5' cy='-3' r='3.8'/%3E%3C/g%3E%3Cg transform='translate(58.5 163.8) rotate(-26.4) scale(0.66)'%3E%3Cellipse cy='7' rx='9' ry='7'/%3E%3Ccircle cx='-10.5' cy='-3' r='3.8'/%3E%3Ccircle cx='-4.5' cy='-10' r='3.8'/%3E%3Ccircle cx='4.5' cy='-10' r='3.8'/%3E%3Ccircle cx='10.5' cy='-3' r='3.8'/%3E%3C/g%3E%3Cg transform='translate(55.7 96.1) rotate(-10.6) scale(0.61)'%3E%3Cellipse cy='7' rx='9' ry='7'/%3E%3Ccircle cx='-10.5' cy='-3' r='3.8'/%3E%3Ccircle cx='-4.5' cy='-10' r='3.8'/%3E%3Ccircle cx='4.5' cy='-10' r='3.8'/%3E%3Ccircle cx='10.5' cy='-3' r='3.8'/%3E%3C/g%3E%3Cg transform='translate(21.1 38.5) rotate(-18.7) scale(0.58)'%3E%3Cellipse cy='7' rx='9' ry='7'/%3E%3Ccircle cx='-10.5' cy='-3' r='3.8'/%3E%3Ccircle cx='-4.5' cy='-10' r='3.8'/%3E%3Ccircle cx='4.5' cy='-10' r='3.8'/%3E%3Ccircle cx='10.5' cy='-3' r='3.8'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  /* 捲軸滑塊：紫（--r5 的顏色，45%） */
+  --sb: rgba(122, 92, 255, .45);
+}
+
+/* 深色主題：右上角手動選了深色時（顏色用最上面那組） */
+:root[data-t="dark"] { color-scheme: dark; }
+:root { transition: --bg .2s ease-out, --bg2 .2s ease-out, --ink .2s ease-out, --mute .2s ease-out, --line .2s ease-out, --card .2s ease-out, --path .2s ease-out; }
+
+/* ==== 整頁 ==== */
+
+* { box-sizing: border-box; }
+
+/* 電腦上一開始就保留捲軸的位置，表格出現、頁面變長時畫面才不會往左跳
+   （手機的捲軸浮在畫面上、不佔位置，不受影響；不支援的舊瀏覽器改成一直顯示捲軸）
+   底色和漸層放在 html 上，預留給捲軸的那條也會是網站背景色，不會露出黑條 */
+html {
+  scrollbar-gutter: stable;
+  background-color: var(--bg);
+  background-image: radial-gradient(circle at 20% 0, var(--bg2), var(--bg) 520px);
+  background-attachment: fixed;
+  /* 捲軸：預設粗細，淡紫滑塊、軌道跟背景同色（Chrome、Firefox、Edge） */
+  scrollbar-color: var(--sb) var(--bg);
+}
+@supports not (scrollbar-gutter: stable) {
+  html { overflow-y: scroll; }
+}
+/* Safari 用這組：跟系統預設差不多的 15px 寬，滑塊四周留 3px 透明邊、圓角；軌道和角落都是背景色
+   （Safari 不一定會把 html:: 開頭的設定用在整頁捲軸上，所以寫成全部捲軸通用；購物車和紀錄裡面的捲軸也會一樣） */
+::-webkit-scrollbar { width: 15px; height: 15px; background: var(--bg); }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--sb); background-clip: padding-box; border: 3px solid transparent; border-radius: 8px; }
+::-webkit-scrollbar-corner { background: var(--bg); }
+
+/* 背景的兩條貓足跡：固定在畫面上（不是頁面上），捲動、表格出現時都留在原位
+   左上一條（9 步）從左邊邊緣、離頂端約 270px 的地方進來，往右上彎著走到畫面頂端附近停下；
+   右下一條（7 步）離右邊約 90px，從底部往左上微彎走一段。手機和電腦用同一組，手機上有些會在內容後面
+   這層在所有內容後面，也點不到 */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: var(--trail-a), var(--trail-b);
+  background-repeat: no-repeat, no-repeat;
+  background-position: left top, right 90px bottom 0;
+}
+
+body {
+  margin: 0;
+  color: var(--ink);
+  /* 粉圓體：中文、日文假名、英數都是同一套圓字；字型還沒載入或缺字時，才用後面的系統字 */
+  font: 16px/1.5 "Huninn", "PingFang TC", "Hiragino Maru Gothic ProN", sans-serif;
+}
+
+/* 底下多留 100px 給右下角的推車，表格最後一列才不會被擋住 */
+main { max-width: 600px; margin: 0 auto; padding: 16px 8px 100px; position: relative; }
+
+/* 卡片的樣子：輸入區、載入失敗的提示框、紀錄和說明面板都一樣 */
+form, .load-error .card, #hist, #help {
+  background: var(--card);
+  border: 3px solid var(--line);
+  border-radius: 20px;
+  box-shadow: 0 5px 0 var(--line);
+}
+
+/* ==== 標題 ==== */
+
+/* 標題左邊的圖示：跟 favicon 同一張，高度約字高的 1.15 倍
+   （文字底下有 5px 的影子，圖示往下 3px 看起來才對齊） */
+h1 .logo { flex: none; width: 1.15em; height: 1.15em; position: relative; top: 3px; }
+
+h1 {
+  margin: 0 0 12px;
+  /* 左邊是網站圖示，跟文字一起當成一組置中、上下置中、不換行
+     整組往左挪 4px：圖示在左邊、看起來比較輕，照數字置中會覺得偏右一點 */
+  position: relative;
+  left: -4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .35em;
+  white-space: nowrap;
+  text-align: center;
+  font-size: 32px;
+  color: var(--accent);
+  -webkit-text-stroke: 2.5px var(--line);
+  paint-order: stroke fill;
+  text-shadow: 0 5px 0 var(--line);
+}
+
+/* ==== 輸入區：種子碼、卡池、前一抽、預測幾列 ==== */
+
+form {
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+  margin-bottom: 14px;
+}
+label, .field { display: grid; gap: 4px; font-size: 14px; font-weight: 800; color: var(--mute); }
+.lab label { display: inline; }
+/* 種子碼標籤那一行：左邊「種子碼」，右邊小字「種子碼取得？」 */
+.lab { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.help-link {
+  flex: none;   /* 可以點的範圍只有字本身（上下多 2px），不會撐滿整行 */
+  padding: 2px 0;
+  line-height: 1.3;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--r5);   /* 紫色字、不加底線，跟旁邊淡色的「種子碼」分開 */
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+/* 前一抽和預測列數同一列：前一抽在左可以縮，預測在右固定寬度 */
+.pair { display: grid; grid-template-columns: minmax(0, 1fr) 104px; gap: 10px; align-items: start; }
+.pair label, .pair select { min-width: 0; }
+select:disabled { opacity: 0.6; }
+input, select {
+  width: 100%;
+  min-height: 46px;
+  padding: 8px 12px;
+  font: inherit;
+  font-weight: 800;
+  color: var(--ink);
+  background: var(--bg);
+  border: 3px solid var(--line);
+  border-radius: 14px;
+}
+
+/* ==== 表格 ==== */
+
+table {
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 8px 10px;
+  margin: 0 -8px;   /* 抵掉最左右兩邊的間距，和上面輸入框對齊 */
+  width: calc(100% + 16px);
+  font-size: 15px;
+}
+th { color: var(--mute); font-size: 13px; }
+td { padding: 0; vertical-align: top; }
+
+/* 一格：框線顏色是稀有度（稀有用一般的框線色） */
+.slot {
+  height: 128px;   /* 放得下兩行名字加「重」那塊，所有格子一樣大 */
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) 32px;   /* 上面是角色和重，下面是確 */
+  gap: 4px;
+  padding: 4px;
+  background: var(--card);
+  color: var(--ink);
+  border: 4px solid var(--line);
+  border-radius: 16px;
+  box-shadow: 0 4px 0 var(--line);
+  overflow: hidden;
+}
+.slot.r3 { border-color: var(--r3); }
+.slot.r4 { border-color: var(--r4); }
+.slot.r5 { border-color: var(--r5); }
+
+/* 下一抽之前、已經抽不到的格子：變暗、不能點（這個活動路線上的格子照樣圈起來） */
+.slot.used { opacity: .35; filter: grayscale(1); }
+td[data-key]:has(.slot.used) { cursor: default; }
+td[data-key] { cursor: pointer; }
+/* 下一抽：整格加虛線外圈（路線經過的格子不圈整格，只圈裡面的膠囊，見下面） */
+.slot.next { outline: 3px dashed var(--path); outline-offset: 2px; }
+
+/* 上面的膠囊：左邊是角色名和重抽，右邊是重抽跳到哪一格 */
+.cell {
+  display: flex;
+  align-items: center;   /* 左右兩塊都在膠囊裡上下置中 */
+  gap: 6px;
+  padding: 2px 8px;
+  background: var(--bg);
+  border-radius: 10px;
+  font-weight: 800;
+  line-height: 1.25;
+  overflow: hidden;
+}
+/* 一般和「重」兩行：固定隔 4px 當成一組，整組在膠囊裡上下置中，多出來的高度放在上下 */
+.cell .info { flex: 1; min-width: 0; align-self: stretch; display: flex; flex-direction: column; justify-content: center; gap: 4px; }
+.cell .go { flex: none; font-style: normal; font-size: 12px; font-weight: 700; color: var(--mute); }
+.cell .line { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
+.cell small { flex: none; font-size: 12px; font-weight: 700; color: var(--mute); }
+/* 角色名最多兩行，太長就截掉 */
+.cell .line span {
+  min-width: 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* 小膠囊：下面的「確」，和上面膠囊裡的「重」都用這個 */
+.sub {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 6px;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  background: var(--bg);
+  border-radius: 10px;
+}
+.sub.empty { visibility: hidden; }
+/* 「重」那行：浮在膠囊上的一小塊（自己的底色、細框、底下一條影子），跟一般那行分開 */
+.cell .sub {
+  align-self: flex-start;
+  max-width: 100%;
+  padding: 4px 6px;   /* 上下留 4px，藍色「重」標籤才不會貼到這塊的邊框 */
+  font-size: 13px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: 0 2px 0 var(--line);
+}
+.cell .sub b, .cell .sub span { line-height: 1.2; }
+.cell .sub.empty { display: none; }
+/* 路線經過的格子：一次只圈一個，實際拿到的那個膠囊（上面的膠囊、「重」那行或「確」），被換掉的第一行變淡 */
+.cell.got,
+.sub.got { outline: 3px solid var(--path); outline-offset: -3px; }
+/* 「重」被圈時：小塊的框變綠、外面再加一圈綠，框在內距外面，不會壓到字 */
+.cell .sub.got {
+  outline: none;
+  border-color: var(--path);
+  box-shadow: 0 0 0 1px var(--path), 0 2px 0 var(--line);
+}
+.cell .line.skip span { opacity: .5; }
+/* 確定超激在這格出來時，名字前面的紅色「確」 */
+.cell .line b.tag {
+  flex: none;
+  align-self: center;
+  padding: 0 4px;
+  font-size: 12px;
+  line-height: 1.4;
+  background: var(--r4);
+  color: var(--r4t);
+  border-radius: 5px;
+}
+/* 小膠囊前面的標籤：「重」是藍色，下面的「確」是紅色 */
+.sub b {
+  flex: none;
+  padding: 1px 5px;
+  font-size: 13px;
+  background: var(--reroll);
+  color: var(--rerollt);
+  border-radius: 5px;
+}
+.slot > .sub b { background: var(--r4); color: var(--r4t); }
+.sub span { overflow: hidden; text-overflow: ellipsis; }
+/* 小膠囊最右邊：之後接哪一格 */
+.sub i {
+  flex: none;
+  align-self: center;
+  margin-left: auto;
+  font-style: normal;
+  font-size: 12px;
+  line-height: 1;
+  color: var(--mute);
+}
+.sub b, .sub span { line-height: 1.3; }
+
+/* ==== data.json 讀不到時跳出來的小卡 ==== */
+
+/* 蓋住整個畫面，比角落的按鈕和面板都上層：上面是變暗的遮罩、小卡在中間，最下面是搬過來的頁尾
+   畫面太矮放不下時，整塊可以捲動 */
+.load-error {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+}
+.load-error .dim {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  padding: 12px;
+  background: rgba(15, 10, 22, .55);
+}
+.load-error .card {
+  width: min(320px, 100%);
+  padding: 20px 16px;
+  text-align: center;
+}
+.load-error .card p { margin: 0 0 14px; font-size: 16px; font-weight: 800; color: var(--ink); }
+/* 頁尾那條不變暗：底色和右下角的足跡跟原本的背景一樣，看起來就是原本的頁面；文字位置跟平常一樣寬 */
+.load-error footer {
+  margin: 0;
+  padding: 0 8px env(safe-area-inset-bottom);
+  background: var(--trail-b) no-repeat right 90px bottom 0, var(--bg);
+}
+.load-error footer p { max-width: 584px; margin-left: auto; margin-right: auto; }
+
+/* ==== 頁尾 ==== */
+
+footer { margin-top: 24px; font-size: 13px; color: var(--mute); }
+/* 頁尾每段不從中間斷開，手機太窄時只在中間點後面換行 */
+footer span { white-space: nowrap; }
+
+/* ==== 固定在畫面角落的按鈕和購物車 ==== */
+
+/* 右上角主題、左下角紀錄：同樣樣式的圓按鈕 */
+#theme, #histBtn {
+  position: fixed;
+  top: max(12px, env(safe-area-inset-top));
+  right: max(12px, env(safe-area-inset-right));
+  z-index: 10;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  color: var(--ink);
+  background: var(--card);
+  border: 3px solid var(--line);
+  border-radius: 50%;
+  box-shadow: 0 3px 0 var(--line);
+  cursor: pointer;
+}
+/* 紀錄按鈕在左下角，跟右下角的推車左右對稱（一樣 60px、一樣離底部的距離） */
+#histBtn {
+  top: auto;
+  right: auto;
+  left: max(12px, env(safe-area-inset-left));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  width: 60px;
+  height: 60px;
+}
+#cartBtn svg, #theme svg, #histBtn svg { pointer-events: none; }
+
+/* 購物車：右下角一顆按鈕，點開是清單 */
+#cart {
+  position: fixed;
+  right: max(12px, env(safe-area-inset-right));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  max-width: calc(100% - 24px);
+}
+#cart .row { display: flex; align-items: center; gap: 10px; }
+#cart #cartBtn {
+  position: relative;
+  flex: none;
+  width: 60px;
+  height: 60px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--card);
+  color: var(--ink);
+}
+/* 推車右上角的數字 */
+#cartBtn .badge {
+  position: absolute;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 6px;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 900;
+  line-height: 1;
+  pointer-events: none;
+}
+#cartBtn .count { top: -8px; right: -8px; background: var(--accent); color: #2a1600; }
+/* 點到走不到的格子時，推車左邊的短暫提示 */
+#cart .tip {
+  max-width: calc(100vw - 180px);   /* 左下角還有紀錄按鈕，提示不要蓋到它 */
+  padding: 8px 14px;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--ink);
+  background: var(--card);
+  border: 3px solid var(--line);
+  border-radius: 14px;
+  box-shadow: 0 3px 0 var(--line);
+}
+
+/* ==== 面板：購物車、紀錄、種子碼說明 ==== */
+
+/* 購物車和紀錄裡的角色名：激稀有、超激、傳說用各自的顏色 */
+#cart .k3, #hist .k3 { color: var(--r3); }
+#cart .k4, #hist .k4 { color: var(--r4); }
+#cart .k5, #hist .k5 { color: var(--r5); }
+
+/* 購物車面板：推車上面的清單，太長時清單裡捲動 */
+#cart .panel {
+  width: min(360px, calc(100vw - 24px));
+  padding: 10px 12px;
+  background: var(--card);
+  border: 3px solid var(--line);
+  border-radius: 14px;
+  box-shadow: 0 5px 0 var(--line);
+}
+#cart ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 50vh;
+  overflow-y: auto;
+}
+#cart li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--bg2);
+  font-weight: 800;
+}
+#cart li small { flex: none; width: 3.2em; color: var(--mute); }
+#cart li span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#cart li i { flex: none; max-width: 40%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-style: normal; font-size: 12px; color: var(--mute); }
+#cart .acts { display: flex; gap: 8px; margin-top: 10px; }
+#cart .empty { margin: 4px 0; color: var(--mute); }
+#cart .end { margin: 8px 0 0; font-size: 12.5px; color: var(--mute); overflow-wrap: anywhere; }
+
+/* 紀錄面板：從左下角的按鈕上面浮出來；種子碼說明面板：在畫面上方中間；內容長的話面板裡捲動 */
+#hist, #help {
+  position: fixed;
+  z-index: 11;
+  overflow-y: auto;
+  padding: 12px 14px;
+}
+#hist {
+  bottom: calc(max(16px, env(safe-area-inset-bottom)) + 70px);
+  left: max(12px, env(safe-area-inset-left));
+  width: min(380px, calc(100vw - 24px));
+  max-height: calc(100vh - 110px);
+}
+#help {
+  top: max(70px, calc(env(safe-area-inset-top) + 58px));
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(420px, calc(100vw - 24px));
+  max-height: calc(100vh - 100px);
+}
+#hist[hidden], #help[hidden] { display: none; }
+/* 面板最上面：左邊標題、右邊關閉 */
+#hist .head, #help .head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+#hist h2, #help h2 { margin: 0; font-size: 18px; }
+
+/* 說明的內文 */
+#help .body { font-size: 14.5px; line-height: 1.6; }
+#help .body p { margin: 0 0 8px; }
+#help .body ol { margin: 0 0 8px; padding-left: 1.4em; }
+#help .body li { margin-bottom: 4px; }
+#help .body > :last-child { margin-bottom: 0; }
+#help .body a { color: var(--r5); font-weight: 800; text-decoration: none; }   /* 跟「種子碼取得？」一樣：紫色、不加底線 */
+#help .body .tip { font-size: 13px; color: var(--mute); }
+
+/* 紀錄的每一筆：時間、卡池、種子，下面是抽到的角色 */
+#hist ol { list-style: none; margin: 0; padding: 0; }
+#hist li { padding: 8px 0; border-top: 2px dashed var(--mute); font-size: 14px; }
+#hist li:first-child { border-top: 0; }
+#hist .meta { font-size: 12.5px; color: var(--mute); overflow-wrap: anywhere; }
+#hist .more { margin-left: 6px; font-size: 12.5px; color: var(--mute); }
+#hist span + .more { margin-left: 8px; }
+#hist .more:first-child { margin-left: 0; }
+#hist span + span::before { content: "、"; color: var(--mute); font-weight: 400; }
+#hist .k3, #hist .k4, #hist .k5 { font-weight: 800; }
+#hist .empty { margin: 0; color: var(--mute); }
+#hist .acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+
+/* 面板和提示框裡的按鈕：共用的樣子 */
+#hist .acts button,
+#hist .head button,
+#help .head button,
+#hist .clear,
+#cart button,
+.load-error button {
+  min-height: 44px;
+  padding: 6px 14px;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--ink);
+  background: var(--bg);
+  border: 3px solid var(--line);
+  border-radius: 14px;
+  box-shadow: 0 3px 0 var(--line);
+  cursor: pointer;
+}
+/* 下面幾個要放在共用按鈕樣式後面，才蓋得過去 */
+.load-error button { padding: 6px 20px; }
+#hist .head button,
+#help .head button { min-height: 36px; padding: 2px 12px; font-size: 14px; }
+/* 清除全部紀錄：面板最下面的小按鈕，按第一次變紅色 */
+#hist .clear { display: block; margin: 10px 0 0 auto; min-height: 32px; padding: 2px 10px; font-size: 13px; color: var(--mute); }
+#hist .clear.armed { background: var(--r4); color: var(--r4t); }
+/* 購物車的「拿掉最後一隻」和「結帳」一樣寬，結帳是黃色 */
+#cart .acts button { flex: 1; }
+#cart .acts [data-act=checkout] { background: var(--accent); color: #2a1600; }
+
+/* ==== 動畫（都很短，0.12～0.2 秒） ==== */
+
+/* 按鈕：按下去時縮一點，滑鼠移上去時稍微變亮，顏色變化慢慢過去 */
+button { transition: transform .12s ease-out, background-color .2s ease-out, color .2s ease-out, border-color .2s ease-out, filter .15s ease-out; }
+#help .body a { transition: filter .15s ease-out; }
+button:active:not(:disabled) { transform: scale(.94); }
+@media (hover: hover) {
+  button:hover:not(:disabled),
+  #help .body a:hover { filter: brightness(1.08); }
+}
+
+/* 面板：打開時從按鈕那邊淡入、往上浮一點；關上時反過來淡出（淡出時點不到，點擊會穿過去） */
+#cart .panel { transform-origin: bottom right; }
+#hist { transform-origin: bottom left; }
+#help { transform-origin: top center; }
+@keyframes rise-in { from { opacity: 0; transform: translateY(8px) scale(.97); } }
+@keyframes rise-out { to { opacity: 0; transform: translateY(8px) scale(.97); } }
+@keyframes drop-in { from { opacity: 0; transform: translate(-50%, -8px) scale(.97); } }
+@keyframes drop-out { to { opacity: 0; transform: translate(-50%, -8px) scale(.97); } }
+#cart .panel.in, #hist.in { animation: rise-in .2s ease-out; }
+#cart .panel.out, #hist.out { animation: rise-out .18s ease-in forwards; pointer-events: none; }
+#help.in { animation: drop-in .2s ease-out; }
+#help.out { animation: drop-out .18s ease-in forwards; pointer-events: none; }
+
+/* 表格：輸入種子、表格第一次出現時整張淡入一次 */
+@keyframes fade-in { from { opacity: 0; } }
+table.appear { animation: fade-in .22s ease-out; }
+
+/* 載入失敗的小卡：遮罩淡入，小卡跟紀錄面板一樣往上浮出來；頁尾本來就看得到，不用動畫 */
+.load-error .dim { animation: fade-in .2s ease-out; }
+.load-error .card { animation: rise-in .2s ease-out; }
+
+/* 格子：點了以後，只有變了的那幾格淡入，其他格子不動 */
+@keyframes mark-in { from { outline-color: transparent; } }
+@keyframes chip-in { from { border-color: var(--line); box-shadow: 0 0 0 1px transparent, 0 2px 0 var(--line); } }
+@keyframes used-in { from { opacity: 1; filter: none; } }
+@keyframes free-in { from { opacity: .35; filter: grayscale(1); } }
+.got.m-in, .slot.next.m-in { animation: mark-in .16s ease-out; }
+.cell .sub.got.m-in { animation: chip-in .16s ease-out; }
+.slot.m-used { animation: used-in .18s ease-out; }
+.slot.m-free { animation: free-in .18s ease-out; }
+
+/* 系統設定「減少動態效果」：全部動畫和漸變都關掉 */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

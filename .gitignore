@@ -1,0 +1,8 @@
+# npm 裝的套件（用 npm ci 就能重新裝回來，不用放進 GitHub）
+node_modules/
+npm-debug.log*
+
+# 系統和編輯器自己產生的檔案
+.DS_Store
+Thumbs.db
+.vscode/
