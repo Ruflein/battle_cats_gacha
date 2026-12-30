@@ -4,11 +4,13 @@ const fs = require('fs');
 const yaml = require('js-yaml');
 
 // 原作者專案裡的日版資料（卡池、活動、角色）
-const URL = 'https://gitlab.com/godfat/battle-cats-rolls/-/raw/master/build/bc-jp.yaml';
+const SOURCE = 'https://gitlab.com/godfat/battle-cats-rolls/-/raw/master/build/bc-jp.yaml';
 
 async function main() {
-  const text = await (await fetch(URL)).text();
-  const src = yaml.load(text);
+  // 下載失敗（伺服器回錯誤）就直接停下來，不會寫出壞掉的 data.json
+  const res = await fetch(SOURCE);
+  if (!res.ok) throw new Error(`下載失敗：HTTP ${res.status}`);
+  const src = yaml.load(await res.text());
 
   const today = new Date().toISOString().slice(0, 10);   // 今天，YYYY-MM-DD
 
@@ -67,7 +69,7 @@ async function main() {
     if (name) names.pools[e.id] = name;
   }
 
-  fs.writeFileSync('data.json', JSON.stringify({ events: active, pools, cats, names }));
+  fs.writeFileSync('data.json', JSON.stringify({ events: active, pools, cats, names }) + '\n');   // 檔案最後留一個換行
   const count = o => Object.keys(o).length;
   console.log(`Events ${active.length}, pools ${count(pools)}, cats ${count(cats)}, `
     + `names: cats ${count(names.cats)}, pools ${count(names.pools)}`);

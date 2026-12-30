@@ -23,6 +23,8 @@ function retreat(x) {
 
 // ---- 卡池和單抽 ----
 
+const TRACKS = ['A', 'B'];
+
 // 把活動的卡池整理成 { rates: [稀有, 激稀有, 超激] 的機率, slots: 各稀有度的角色清單, guaranteed: 幾連確定 }
 function makePool(event, data) {
   const slots = { 2: [], 3: [], 4: [], 5: [] };
@@ -41,13 +43,17 @@ function pickRarity(score, [rare, supa, uber]) {
   return 5;
 }
 
+// 用這個數在這個卡池決定稀有度（分數是數字除以 10000 的餘數）
+function rarityOf(pool, raritySeed) {
+  return pickRarity(raritySeed % 10000, pool.rates);
+}
+
 // 這一格的位置在這些卡池裡最高能抽到的稀有度（至少是 floor）：稀有度只看這格的亂數和各卡池的機率
 // 抽到的稀有度在那個卡池裡沒有角色的話不算
 function bestRarity(pools, raritySeed, floor) {
-  const score = raritySeed % 10000;
   let best = floor;
   for (const pool of pools) {
-    const rarity = pickRarity(score, pool.rates);
+    const rarity = rarityOf(pool, raritySeed);
     if (rarity > best && pool.slots[rarity].length) best = rarity;
   }
   return best;
@@ -55,7 +61,7 @@ function bestRarity(pools, raritySeed, floor) {
 
 // 一抽：第一個數決定稀有度，第二個數決定是這個稀有度裡的哪一隻
 function rollCat(pool, raritySeed, slotSeed) {
-  const rarity = pickRarity(raritySeed % 10000, pool.rates);
+  const rarity = rarityOf(pool, raritySeed);
   const list = pool.slots[rarity];
   const slot = slotSeed % list.length;
   return { rarity, id: list[slot], slot, raritySeed, slotSeed };
@@ -64,7 +70,7 @@ function rollCat(pool, raritySeed, slotSeed) {
 // 預測上一抽是哪一隻（假設是在同一個卡池單抽）：
 // 現在的種子就是上一抽挑角色用的數，再往前一個數決定了它的稀有度。這個稀有度沒有角色就回傳 null
 function predictLast(pool, seed) {
-  const rarity = pickRarity(retreat(seed) % 10000, pool.rates);
+  const rarity = rarityOf(pool, retreat(seed));
   const list = pool.slots[rarity];
   if (!list.length) return null;
   return { id: list[seed % list.length], rarity };
@@ -99,19 +105,22 @@ function reroll(pool, cat) {
 }
 
 // 重抽後跳到哪一格：多用了 steps 個數，就往後跳過那麼多格（A、B 兩軌交錯）
+// 把格子照 1A、1B、2A、2B… 排成一排來算：一般是往後 2 格（同一軌下一列），再多跳 steps 格
 function jumpTo(row, track, steps) {
-  const t = track === 'A' ? 0 : 1;
-  return {
-    row: row + Math.floor((t + steps) / 2) + 1,
-    track: ((t + steps - 1) ^ 1) & 1 ? 'B' : 'A',
-  };
+  const n = 2 * row + TRACKS.indexOf(track) + 2 + steps;
+  return { row: Math.floor(n / 2), track: TRACKS[n % 2] };
+}
+
+// rows 裡 { row, track } 那一格（超出表格就是 undefined）
+function cellIn(rows, to) {
+  return rows[to.row]?.[to.track];
 }
 
 // 從第 i 列 t 軌抽到 cat 之後，下一抽在哪一格、拿到哪一隻（走出表格就回傳 null）
 // 一般是同一軌下一列；重抽過就跳到 jumpTo 算出的格子；下一格跟這隻重複就拿重抽後那隻
 function nextPull(rows, i, t, cat) {
   const to = cat.steps ? jumpTo(i, t, cat.steps) : { row: i + 1, track: t };
-  const target = rows[to.row] && rows[to.row][to.track];
+  const target = cellIn(rows, to);
   if (!target) return null;
   const got = isDupe(target, cat) && target.rerolled ? target.rerolled : target;
   return { i: to.row, t: to.track, cat: got };
@@ -123,8 +132,9 @@ function nextPull(rows, i, t, cat) {
 function addGuaranteed(pool, rows) {
   const g = pool.guaranteed;
   if (!g) return;
+  const ubers = pool.slots[4];
   for (let i = 0; i < rows.length; i++) {
-    for (const t of ['A', 'B']) {
+    for (const t of TRACKS) {
       for (const start of [rows[i][t], rows[i][t].rerolled]) {
         if (!start) continue;
         let pos = { i, t, cat: start };
@@ -134,7 +144,6 @@ function addGuaranteed(pool, rows) {
         if (!rows[after.row]) continue;
         // 第 g 抽只用稀有度那個數來挑超激
         const seed = rows[pos.i][pos.t].raritySeed;
-        const ubers = pool.slots[4];
         start.guaranteed = { id: ubers[seed % ubers.length], next: after };
       }
     }
@@ -161,7 +170,7 @@ function tracks(pool, seed, count, lastId = 0) {
 
   // 跟同一軌上一列重複的格子，先算好重抽後那隻
   for (let i = 1; i < rows.length; i++) {
-    for (const t of ['A', 'B']) {
+    for (const t of TRACKS) {
       const cat = rows[i][t];
       if (isDupe(cat, rows[i - 1][t])) cat.rerolled = reroll(pool, cat);
     }
@@ -175,11 +184,10 @@ function tracks(pool, seed, count, lastId = 0) {
 
   // 重抽後跳過去的那格，如果跟重抽後那隻重複，也要重抽
   for (let i = 0; i < rows.length; i++) {
-    for (const t of ['A', 'B']) {
+    for (const t of TRACKS) {
       const r = rows[i][t].rerolled;
       if (!r) continue;
-      const to = jumpTo(i, t, r.steps);
-      const target = rows[to.row] && rows[to.row][to.track];
+      const target = cellIn(rows, jumpTo(i, t, r.steps));
       if (target && !target.rerolled && isDupe(target, r)) target.rerolled = reroll(pool, target);
     }
   }
@@ -190,5 +198,5 @@ function tracks(pool, seed, count, lastId = 0) {
 
 // 讓 Node 也能用（測試用）；瀏覽器裡沒有 module，這行不會做事
 if (typeof module !== 'undefined') {
-  module.exports = { advance, retreat, makePool, pickRarity, bestRarity, rollCat, predictLast, guessLast, isDupe, reroll, jumpTo, nextPull, addGuaranteed, tracks };
+  module.exports = { TRACKS, advance, retreat, makePool, pickRarity, rarityOf, bestRarity, rollCat, predictLast, guessLast, isDupe, reroll, jumpTo, cellIn, nextPull, addGuaranteed, tracks };
 }

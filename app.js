@@ -13,12 +13,35 @@ function el(tag, className, text) {
   return e;
 }
 
-// 做一個按鈕：data-act 是點了要做什麼（購物車、紀錄面板用）
-function actButton(act, text, className) {
+// 用 id 找頁面上的元素
+function byId(id) {
+  return document.getElementById(id);
+}
+
+// 做一個按鈕（type="button"：放在表單裡也不會送出表單）
+function button(text, className) {
   const b = el('button', className, text);
   b.type = 'button';
+  return b;
+}
+
+// 做一個有 data-act 的按鈕：data-act 是點了要做什麼（購物車、紀錄面板用）
+function actButton(act, text, className) {
+  const b = button(text, className);
   b.dataset.act = act;
   return b;
+}
+
+// 在選單裡加一個選項
+function addOption(select, value, text) {
+  const opt = el('option', '', text);
+  opt.value = value;
+  select.appendChild(opt);
+}
+
+// 數字補成兩位，例如 5 → "05"（日期、時間用）
+function pad2(n) {
+  return String(n).padStart(2, '0');
 }
 
 // 角色名，照這個順序找：存下來的名字（購物車、紀錄、前一抽會把名字一起存）
@@ -37,16 +60,18 @@ function label(row, track) {
 }
 
 function seedValue() {
-  return Number(document.getElementById('seed').value);
+  return Number(byId('seed').value);
 }
 
 function currentEvent() {
-  return data.events[document.getElementById('event').value];
+  return data.events[byId('event').value];
 }
 
-// localStorage 可能不能用（無痕模式等），讀寫都包起來，失敗就當作沒有
 // 稀有度的名字（格子裡的小標籤用）
 const RARITY_NAME = { 2: '稀有', 3: '激稀有', 4: '超激', 5: '傳說' };
+
+// ---- 存檔 ----
+// localStorage 可能不能用（無痕模式等），讀寫都包起來，失敗就當作沒有
 
 // 讀存檔：沒有、讀不到，或是給了 check 而內容不合格（見下面的存檔檢查），就用 fallback
 function load(key, fallback, check) {
@@ -59,6 +84,9 @@ function load(key, fallback, check) {
 }
 function save(key, value) {
   try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
+}
+function forget(key) {
+  try { localStorage.removeItem(key); } catch (e) {}
 }
 
 // 存檔檢查：瀏覽器裡的存檔（now 目前位置、cart 購物車、hist 紀錄）壞掉或格式不對時
@@ -168,9 +196,10 @@ let count = 77;
 
 // 從 from 往後推幾次會到 seed（找不到回傳 -1）
 function stepsTo(from, seed) {
+  const target = seed >>> 0;
   let x = from >>> 0;
   for (let k = 0; k < 5000; k++) {
-    if (x === seed >>> 0) return k;
+    if (x === target) return k;
     x = advance(x);
   }
   return -1;
@@ -199,7 +228,7 @@ function buildRows(pool, seed, lastId) {
   // 接上去：after 的格子換算成同一個亂數位置的格子；確定超激之後接哪格也一起換算
   const move = (row, track) => cellAt(e + indexOf(row, track));
   for (let r = 0; r < after.length; r++) {
-    for (const T of ['A', 'B']) {
+    for (const T of TRACKS) {
       const to = move(r, T);
       if (!base[to.i]) continue;
       const c = after[r][T];
@@ -217,7 +246,7 @@ function buildRows(pool, seed, lastId) {
   const k = currentEvent().k;
   for (const it of cart.items) {
     if (it.event !== k || !it.rr || it.g) continue;
-    const c = base[it.i] && base[it.i][it.t];
+    const c = base[it.i]?.[it.t];
     if (c && !c.rerolled) c.rerolled = reroll(pool, c);
   }
   return base;
@@ -236,15 +265,15 @@ function walk(i, t, cat) {
 
 // 購物車裡這隻在表上實際是哪個角色物件（拿到重抽後那隻的話是 rerolled）
 function cellCat(it) {
-  const c = rows[it.i] && rows[it.i][it.t];
+  const c = rows[it.i]?.[it.t];
   if (!c) return null;
   return it.rr ? c.rerolled : c;
 }
 
 // 下一抽：那格如果跟前一抽（購物車最後一隻或起始的前一抽）重複，就是重抽後那隻
 function cursor() {
-  if (!rows.length || !nextAt || !rows[nextAt.i]) return null;
-  const c = rows[nextAt.i][nextAt.t];
+  const c = nextAt && rows[nextAt.i]?.[nextAt.t];
+  if (!c) return null;
   return { i: nextAt.i, t: nextAt.t, cat: c.rerolled || c };
 }
 
@@ -404,7 +433,7 @@ let tableSig = '';
 
 // 照現在的 rows 和購物車重畫表格，順便更新購物車和前一抽欄位
 function draw() {
-  const table = document.getElementById('table');
+  const table = byId('table');
   table.innerHTML = '';
   const mark = marks();
   // 同一張表才拿上一次的狀態比，換了表就不播格子的動畫
@@ -447,7 +476,7 @@ function render() {
 
 // 換成某個種子和前一抽，重新算表（結帳、復原、重新整理時用）
 function applySeed(seed, last, stay) {
-  document.getElementById('seed').value = seed;
+  byId('seed').value = seed;
   lastPull = last === 'auto' ? 'auto' : Number(last);
   render();
   drawHist();
@@ -470,28 +499,19 @@ function lastOf(cat) {
 // 目前的位置（種子和前一抽）存起來，重新整理時接著用
 // 結帳、復原、自己改前一抽時存；自己輸入種子時清掉，改回預測
 function saveNow() {
-  try {
-    if (seedValue() && lastPull !== 'auto') {
-      localStorage.setItem('now', JSON.stringify({ seed: seedValue(), last: lastPull, show: lastShow }));
-    } else {
-      localStorage.removeItem('now');
-    }
-  } catch (e) {}
+  if (seedValue() && lastPull !== 'auto') save('now', { seed: seedValue(), last: lastPull, show: lastShow });
+  else forget('now');
 }
 
 // 前一抽欄位：顯示現在用哪一隻算，可以自己改
 // 選項：預測的前一抽、實際抽到的那隻（有的話）、不是稀有、這期的稀有角色
 // 購物車有東西時，前一抽就是購物車最後一隻，欄位鎖住不能改
 function drawLast() {
-  const box = document.getElementById('last');
+  const box = byId('last');
   box.innerHTML = '';
   const seed = seedValue();
   const pool = makePool(currentEvent(), data);
-  const add = (value, text) => {
-    const opt = el('option', '', text);
-    opt.value = value;
-    box.appendChild(opt);
-  };
+  const add = (value, text) => addOption(box, value, text);
   // 預測出來的寫「前一抽（未確認）：角色」；還沒輸入種子時只寫「前一抽（未確認）」
   const p = seed ? predictLast(pool, seed) : null;
   add('auto', '前一抽（未確認）' + (p ? '：' + catName(p.id) : ''));
@@ -657,7 +677,7 @@ const CART_ICON = svgIcon(30, '<path d="M2 3h3l2.4 11.2a1.5 1.5 0 0 0 1.5 1.2h8.
 // 右下角：推車按鈕（徽章是顯示出來的角色有幾隻）、短暫提示，打開時上面是購物車面板
 // 購物車裡每一隻都留著（算種子、前一抽、拿掉、結帳都要用），但常駐的不列出來，只寫有幾隻
 function drawCart() {
-  const box = document.getElementById('cart');
+  const box = byId('cart');
   const old = box.querySelector('.panel');   // 上一次畫的面板（關的時候要讓它淡出）
   box.innerHTML = '';
   const n = cart.items.length;
@@ -755,11 +775,11 @@ function saveHist(hist) {
 }
 
 function drawHist() {
-  const box = document.getElementById('hist');
+  const box = byId('hist');
   const hist = loadHist();
   box.innerHTML = '';
   showPanel(box, histOpen);
-  document.getElementById('histBtn').setAttribute('aria-expanded', String(histOpen));
+  byId('histBtn').setAttribute('aria-expanded', String(histOpen));
   // 面板最上面：標題和關閉
   const head = el('div', 'head');
   head.append(el('h2', '', '紀錄'), actButton('close', '關閉'));
@@ -768,12 +788,11 @@ function drawHist() {
     box.append(el('p', 'empty', '還沒有紀錄，結帳後會記在這裡。'));
     return;
   }
-  const pad = n => String(n).padStart(2, '0');
   const ol = el('ol');
   hist.slice(0, 20).forEach((h, n) => {
     const li = el('li');
     const d = new Date(h.time);
-    const when = `${d.getMonth() + 1}/${d.getDate()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    const when = `${d.getMonth() + 1}/${d.getDate()} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
     const meta = el('div', 'meta', `${when}・${h.eventName}・${h.cats.length} 抽・種子 ${h.from} → ${h.to}`);
     // 跟購物車一樣，常駐的稀有、激稀有不列出來，只寫有幾隻
     const cats = el('div');
@@ -812,9 +831,7 @@ function onHistClick(e) {
   const btn = e.target.closest ? e.target.closest('[data-act]') : e.target;
   const act = btn && btn.dataset.act;
   if (act === 'close') {
-    histOpen = false;
-    clearArmed = false;
-    drawHist();
+    closeHist();
   } else if (act === 'undo') {
     // 復原最新一筆：拿掉這筆紀錄，回到那次結帳前的種子、前一抽和活動
     const hist = loadHist();
@@ -823,7 +840,7 @@ function onHistClick(e) {
     saveHist(hist);
     clearArmed = false;
     const i = data.events.findIndex(ev => ev.k === h.event);
-    if (i >= 0) document.getElementById('event').value = i;
+    if (i >= 0) byId('event').value = i;
     lastShow = h.prevShow || null;
     applySeed(h.from, h.prevLast);
     saveNow();
@@ -846,17 +863,17 @@ let helpOpen = false;
 
 function setHelp(open) {
   helpOpen = open;
-  showPanel(document.getElementById('help'), open);
-  document.getElementById('helpBtn').setAttribute('aria-expanded', String(open));
+  showPanel(byId('help'), open);
+  byId('helpBtn').setAttribute('aria-expanded', String(open));
 }
 
 function initHelp() {
-  document.getElementById('helpBtn').addEventListener('click', () => {
+  byId('helpBtn').addEventListener('click', () => {
     const open = !helpOpen;
     if (open) { closeCart(); closeHist(); }
     setHelp(open);
   });
-  document.getElementById('help').addEventListener('click', e => {
+  byId('help').addEventListener('click', e => {
     const btn = e.target.closest && e.target.closest('[data-act]');
     if (btn && btn.dataset.act === 'close') setHelp(false);
   });
@@ -865,7 +882,7 @@ function initHelp() {
 // ==== 主題 ====
 // 每次打開都是「系統」，按右上角的按鈕在 系統 → 淺色 → 深色 之間切換，不存起來
 
-const THEMES = [['auto', '系統'], ['light', '淺色'], ['dark', '深色']];
+const THEMES = { auto: '系統', light: '淺色', dark: '深色' };   // 照這個順序切換
 
 // 主題的圖示：淺色是太陽（空心加光芒），深色是月亮（填滿）
 // 系統是同一個太陽和月亮各縮成一半，放在左上和右下，中間一條斜線分開
@@ -898,19 +915,18 @@ function setTheme(t) {
   if (t === 'auto') document.documentElement.removeAttribute('data-t');
   else document.documentElement.setAttribute('data-t', t);
   setBarColor(t);
-  const text = '主題：' + THEMES.find(x => x[0] === t)[1];
-  const btn = document.getElementById('theme');
+  const text = '主題：' + THEMES[t];
+  const btn = byId('theme');
   btn.innerHTML = THEME_ICON[t];
   btn.setAttribute('aria-label', text);
   btn.title = text;   // 電腦上滑鼠停著會顯示現在是哪個主題
 }
 
 function initTheme() {
-  theme = 'auto';
   setTheme(theme);
-  document.getElementById('theme').addEventListener('click', () => {
-    const i = THEMES.findIndex(x => x[0] === theme);
-    theme = THEMES[(i + 1) % THEMES.length][0];
+  byId('theme').addEventListener('click', () => {
+    const order = Object.keys(THEMES);
+    theme = order[(order.indexOf(theme) + 1) % order.length];
     setTheme(theme);
   });
 }
@@ -933,13 +949,12 @@ async function loadData() {
 // 沒有資料網站就不能用，所以沒有關閉，點外面、按 Esc 都不會關；後面的頁面也點不到、Tab 不到
 // 紀錄按鈕要靠資料才能顯示角色名字，先藏起來
 function showLoadError() {
-  document.getElementById('histBtn').style.display = 'none';
+  byId('histBtn').style.display = 'none';
   document.querySelector('main').inert = true;
   const card = el('div', 'card');
   card.setAttribute('role', 'alertdialog');
   card.setAttribute('aria-modal', 'true');
-  const btn = el('button', '', '重新整理');
-  btn.type = 'button';
+  const btn = button('重新整理');
   btn.addEventListener('click', () => location.reload());
   card.append(el('p', '', '資料載入失敗，請重新整理'), btn);
   const dim = el('div', 'dim');   // 變暗的遮罩
@@ -960,22 +975,16 @@ function setComparePools() {
 function fillSelects() {
   // 結束日是今天或之後的才留（用手機當地的日期，跟 update_data.js 一樣）
   const d = new Date();
-  const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const today = `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
   const alive = data.events.filter(ev => ev.e >= today);
   if (alive.length) data.events = alive;   // 資料太舊、全部都結束了的話，就照原本的顯示
-  const select = document.getElementById('event');
+  const select = byId('event');
   data.events.forEach((ev, i) => {
     const end = ev.e.startsWith('2030') ? '' : ev.e;   // 2030 年結束的是常駐卡池，不寫結束日
-    const opt = el('option', '', `${ev.s} ~ ${end} ${ev.sn || ev.n}`);
-    opt.value = i;
-    select.appendChild(opt);
+    addOption(select, i, `${ev.s} ~ ${end} ${ev.sn || ev.n}`);
   });
-  const countBox = document.getElementById('count');
-  for (const c of COUNTS) {
-    const opt = el('option', '', `${c} 列`);
-    opt.value = c;
-    countBox.appendChild(opt);
-  }
+  const countBox = byId('count');
+  for (const c of COUNTS) addOption(countBox, c, `${c} 列`);
   countBox.value = count;
 }
 
@@ -993,13 +1002,13 @@ function bindEvents() {
     focused.blur();
   });
   // 換卡池：種子和前一抽都沒變，直接換卡池重算（購物車的路線照樣標在原本的格子）
-  document.getElementById('event').addEventListener('change', () => render());
-  document.getElementById('count').addEventListener('change', e => {
+  byId('event').addEventListener('change', () => render());
+  byId('count').addEventListener('change', e => {
     count = Number(e.target.value);
     render();
   });
   // 改種子：位置全變了，前一抽改回預測；購物車的路線接不上了，所以會清空
-  document.getElementById('seed').addEventListener('input', () => {
+  byId('seed').addEventListener('input', () => {
     lastPull = 'auto';
     lastShow = null;
     if (cart.items.length) clearCart();
@@ -1007,7 +1016,7 @@ function bindEvents() {
     render();
   });
   // 自己改前一抽：照選的重算表格，點過的格子保留
-  document.getElementById('last').addEventListener('change', e => {
+  byId('last').addEventListener('change', e => {
     const v = e.target.value;
     if (v === 'got') return;   // 選回實際抽到的那隻，不用變
     lastPull = v === 'auto' ? 'auto' : Number(v);
@@ -1015,9 +1024,9 @@ function bindEvents() {
     saveNow();
     render();
   });
-  document.getElementById('table').addEventListener('click', onTableClick);
-  document.getElementById('cart').addEventListener('click', onCartClick);
-  document.getElementById('hist').addEventListener('click', onHistClick);
+  byId('table').addEventListener('click', onTableClick);
+  byId('cart').addEventListener('click', onCartClick);
+  byId('hist').addEventListener('click', onHistClick);
   // 這個在其他點擊處理之前先跑（capture）：
   // ・「再按一次清除」時點了別的地方，就恢復原樣
   // ・有面板開著時，點面板以外的地方只關面板，這一下不做別的事（避免順便點到格子）
@@ -1036,7 +1045,7 @@ function bindEvents() {
     closeHelp();
   }, true);
   // 左下角的紀錄按鈕：打開或關上紀錄面板
-  const histBtn = document.getElementById('histBtn');
+  const histBtn = byId('histBtn');
   histBtn.innerHTML = svgIcon(30, HIST_ICON);
   histBtn.addEventListener('click', () => {
     histOpen = !histOpen;
@@ -1058,7 +1067,7 @@ function restore() {
     const k = data.events.findIndex(ev => ev.k === end.event);
     const base = cart.base;
     if (k >= 0) {
-      document.getElementById('event').value = k;
+      byId('event').value = k;
     } else {
       // 那個卡池已經結束、選單裡沒有了：這車接不上，直接清掉（不寫進紀錄），種子停在購物車開始時的位置
       clearCart();
@@ -1075,7 +1084,8 @@ function restore() {
 
 async function init() {
   // 以前的版本會存主題和列數，現在每次都從「系統」、77 列開始，舊的清掉
-  try { localStorage.removeItem('count'); localStorage.removeItem('theme'); } catch (e) {}
+  forget('count');
+  forget('theme');
   initTheme();
   initHelp();
   data = await loadData();
