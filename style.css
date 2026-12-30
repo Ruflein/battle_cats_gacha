@@ -217,7 +217,7 @@ table {
 th { color: var(--mute); font-size: 13px; }
 td { padding: 0; vertical-align: top; }
 
-/* 一格：框線顏色是稀有度（稀有用一般的框線色） */
+/* 一格：框線顏色是這格在所有活動裡最高能抽到的稀有度（稀有用一般的框線色） */
 .slot {
   height: 128px;   /* 放得下兩行名字加「重」那塊，所有格子一樣大 */
   display: grid;
@@ -244,8 +244,9 @@ td[data-key] { cursor: pointer; }
 
 /* 上面的膠囊：左邊是角色名和重抽，右邊是重抽跳到哪一格 */
 .cell {
+  position: relative;   /* 右上角的稀有度小標籤以這塊為準 */
   display: flex;
-  align-items: center;   /* 左右兩塊都在膠囊裡上下置中 */
+  align-items: center;   /* 裡面那塊（名字和「重」）在膠囊裡上下置中 */
   gap: 6px;
   padding: 2px 8px;
   background: var(--bg);
@@ -256,9 +257,27 @@ td[data-key] { cursor: pointer; }
 }
 /* 一般和「重」兩行：固定隔 4px 當成一組，整組在膠囊裡上下置中，多出來的高度放在上下 */
 .cell .info { flex: 1; min-width: 0; align-self: stretch; display: flex; flex-direction: column; justify-content: center; gap: 4px; }
-.cell .go { flex: none; font-style: normal; font-size: 12px; font-weight: 700; color: var(--mute); }
 .cell .line { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
 .cell small { flex: none; font-size: 12px; font-weight: 700; color: var(--mute); }
+/* 稀有度小標籤：這個活動實際抽到的稀有度；稀有是灰色，激稀有黃、超激紅、傳說紫，跟邊框同一組顏色
+   固定在上面膠囊的右上角，有沒有「重」「確」「→3B」都在同一個位置
+   （小標籤和下面的紅色「確」同一種小方塊，共用的寫在「確」那裡） */
+.cell .rank {
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+  background: var(--mute);
+  color: var(--card);
+}
+.cell .rank.k3 { background: var(--r3); color: #2a1600; }
+.cell .rank.k4 { background: var(--r4); color: var(--r4t); }
+.cell .rank.k5 { background: var(--r5); color: var(--card); }
+/* 第一行右邊讓出小標籤的位置：兩個字的標籤寬約 30px、「激稀有」約 41px */
+.cell .line { padding-right: 34px; }
+.cell.w3 .line { padding-right: 45px; }
 /* 角色名最多兩行，太長就截掉 */
 .cell .line span {
   min-width: 0;
@@ -304,17 +323,20 @@ td[data-key] { cursor: pointer; }
   border-color: var(--path);
   box-shadow: 0 0 0 1px var(--path), 0 2px 0 var(--line);
 }
-.cell .line.skip span { opacity: .5; }
-/* 確定超激在這格出來時，名字前面的紅色「確」 */
+.cell .line.skip span, .cell:has(.line.skip) > .rank { opacity: .5; }
+/* 名字前面的小方塊：稀有度小標籤和紅色「確」（確定超激在這格出來時） */
+.cell .rank,
+.cell .line b.tag {
+  padding: 0 4px;
+  line-height: 1.4;
+  border-radius: 5px;
+}
 .cell .line b.tag {
   flex: none;
   align-self: center;
-  padding: 0 4px;
   font-size: 12px;
-  line-height: 1.4;
   background: var(--r4);
   color: var(--r4t);
-  border-radius: 5px;
 }
 /* 小膠囊前面的標籤：「重」是藍色，下面的「確」是紅色 */
 .sub b {

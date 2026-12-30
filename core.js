@@ -27,8 +27,8 @@ function retreat(x) {
 function makePool(event, data) {
   const slots = { 2: [], 3: [], 4: [], 5: [] };
   for (const id of data.pools[event.g]) {
-    const rarity = data.cats[id][0];
-    if (slots[rarity]) slots[rarity].push(id);
+    const cat = data.cats[id];   // 資料裡缺這隻角色的話跳過，不要讓整個網站停住
+    if (cat && slots[cat[0]]) slots[cat[0]].push(id);
   }
   return { rates: event.r, slots, guaranteed: event.gu };
 }
@@ -39,6 +39,18 @@ function pickRarity(score, [rare, supa, uber]) {
   if (score < rare + supa) return 3;
   if (score < rare + supa + uber) return 4;
   return 5;
+}
+
+// 這一格的位置在這些卡池裡最高能抽到的稀有度（至少是 floor）：稀有度只看這格的亂數和各卡池的機率
+// 抽到的稀有度在那個卡池裡沒有角色的話不算
+function bestRarity(pools, raritySeed, floor) {
+  const score = raritySeed % 10000;
+  let best = floor;
+  for (const pool of pools) {
+    const rarity = pickRarity(score, pool.rates);
+    if (rarity > best && pool.slots[rarity].length) best = rarity;
+  }
+  return best;
 }
 
 // 一抽：第一個數決定稀有度，第二個數決定是這個稀有度裡的哪一隻
@@ -178,5 +190,5 @@ function tracks(pool, seed, count, lastId = 0) {
 
 // 讓 Node 也能用（測試用）；瀏覽器裡沒有 module，這行不會做事
 if (typeof module !== 'undefined') {
-  module.exports = { advance, retreat, makePool, pickRarity, rollCat, predictLast, guessLast, isDupe, reroll, jumpTo, nextPull, addGuaranteed, tracks };
+  module.exports = { advance, retreat, makePool, pickRarity, bestRarity, rollCat, predictLast, guessLast, isDupe, reroll, jumpTo, nextPull, addGuaranteed, tracks };
 }

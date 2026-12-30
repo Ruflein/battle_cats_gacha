@@ -45,6 +45,9 @@ function currentEvent() {
 }
 
 // localStorage 可能不能用（無痕模式等），讀寫都包起來，失敗就當作沒有
+// 稀有度的名字（格子裡的小標籤用）
+const RARITY_NAME = { 2: '稀有', 3: '激稀有', 4: '超激', 5: '傳說' };
+
 // 讀存檔：沒有、讀不到，或是給了 check 而內容不合格（見下面的存檔檢查），就用 fallback
 function load(key, fallback, check) {
   try {
@@ -326,7 +329,8 @@ function subBox(mark, cat, to) {
 function catCell(cat, i, t, mark) {
   const key = i + t;
   const td = el('td');
-  const slot = el('div', 'slot r' + cat.rarity);
+  // 邊框是這格在所有活動裡最高的稀有度，名字前面的小標籤是現在這個活動實際抽到的稀有度
+  const slot = el('div', 'slot r' + cat.best);
 
   // got 是路線在這格實際拿到的（rr：拿到的是重抽後那隻，g：這格變成確定超激）
   const got = mark.on.get(key);
@@ -341,8 +345,12 @@ function catCell(cat, i, t, mark) {
   // 確定超激在這格出來：名字前面加一個紅色的「確」
   if (got && got.g) line.append(el('b', 'tag', '確'));
   line.append(el('span', '', catName(cat.id)));
+  // 稀有度小標籤：固定在上面膠囊的右上角，每一格都在同一個位置（三個字的「激稀有」比較寬，名字要多讓一點）
+  const rankName = RARITY_NAME[cat.rarity];
+  if (rankName.length > 2) main.classList.add('w3');
   const rr = cat.rerolled;
-  const rrBox = subBox('重', rr, null);
+  // 「重」那塊：重抽後那隻，最右邊寫重抽完會跳到哪一格（跟下面的「確」一樣）
+  const rrBox = subBox('重', rr, rr && jumpTo(i, t, rr.steps));
 
   // 路線經過的格子，一次只圈一個：實際拿到的那個膠囊（或「重」那行）；被換掉的第一行變淡
   // ・一般拿到：圈上面的膠囊
@@ -359,12 +367,7 @@ function catCell(cat, i, t, mark) {
   }
   const info = el('div', 'info');
   info.append(line, rrBox);
-  main.append(info);
-  // 重抽會跳到哪一格：放在上面膠囊的右邊，上下置中
-  if (rr) {
-    const to = jumpTo(i, t, rr.steps);
-    main.append(el('i', 'go', '→' + label(to.row, to.track)));
-  }
+  main.append(info, el('b', 'rank k' + cat.rarity, rankName));
 
   // 下面的膠囊：確定超激
   // 從 1A 一路單抽走過來，這格如果會重抽，實際是從重抽後那隻開始抽多連，
@@ -433,6 +436,10 @@ function render() {
     const pool = makePool(event, data);
     const lastId = lastPull === 'auto' ? guessLast(pool, seed) : lastPull;
     rows = buildRows(pool, seed, lastId);
+    // 邊框的顏色：這格在所有一般活動（和現在選的活動）裡最高能抽到的稀有度
+    for (const row of rows) {
+      for (const cat of [row.A, row.B]) cat.best = bestRarity(comparePools, cat.raritySeed, cat.rarity);
+    }
     tableSig = `${seed}|${event.k}|${lastId}`;
   }
   draw();
@@ -944,6 +951,12 @@ function showLoadError() {
 }
 
 // 選單：卡池（已經結束的不放）和預測幾列
+// 比邊框用的卡池：選單裡所有的活動（今天開著的和之後的），白金、傳說券那種一定是超激以上的不算
+let comparePools = [];
+function setComparePools() {
+  comparePools = data.events.filter(ev => !ev.p).map(ev => makePool(ev, data));
+}
+
 function fillSelects() {
   // 結束日是今天或之後的才留（用手機當地的日期，跟 update_data.js 一樣）
   const d = new Date();
@@ -1068,6 +1081,7 @@ async function init() {
   data = await loadData();
   if (!data) return showLoadError();
   fillSelects();
+  setComparePools();
   bindEvents();
   drawHist();
   restore();
