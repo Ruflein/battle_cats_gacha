@@ -2,7 +2,7 @@
 
 貓咪大戰爭（日版）轉蛋預測！
 
-網址：（上線後填入）
+網址：https://battle-cats-gacha.ruflein.workers.dev
 
 ## 功能
 
