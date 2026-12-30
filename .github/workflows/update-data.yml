@@ -1,0 +1,32 @@
+name: Update data
+
+on:
+  schedule:
+    - cron: '0 21 * * *'   # 每天 UTC 21:00，也就是台灣時間早上 5 點
+  workflow_dispatch:        # 也可以在 GitHub 上手動按按鈕跑
+
+permissions:
+  contents: write           # 允許把新的 data.json commit 回倉庫
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run update
+      - name: Commit if data.json changed
+        run: |
+          if git diff --quiet data.json; then
+            echo "data.json 沒有變化，不用 commit"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898333+github-actions[bot]@users.noreply.github.com"
+          git add data.json
+          git commit -m "Update gacha data"
+          git push
