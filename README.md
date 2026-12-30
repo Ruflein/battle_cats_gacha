@@ -1,4 +1,4 @@
-# 喵戰轉蛋預報
+# <img src="favicon.svg" width="32" align="center"> 喵戰轉蛋預報
 
 貓咪大戰爭（日版）轉蛋預測！
 
