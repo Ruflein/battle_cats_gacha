@@ -1,0 +1,9 @@
+.git
+.gitignore
+.assetsignore
+node_modules
+package.json
+package-lock.json
+update_data.js
+wrangler.jsonc
+README.md
