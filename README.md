@@ -4,7 +4,7 @@
 
 A gacha roll predictor for the Japanese version of The Battle Cats
 
-Website: https://battle-cats-gacha.ruflein.workers.dev (in Chinese, named 喵戰轉蛋預報)
+Website: https://battle-cats-gacha.ruflein.workers.dev
 
 ## Features
 
