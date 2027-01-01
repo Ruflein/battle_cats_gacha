@@ -1,10 +1,10 @@
-# <img src="favicon.svg" width="32" align="absmiddle"> 喵戰轉蛋預報
+# <img src="favicon.svg" width="32" align="absmiddle"> Nya Gacha Forecast
 
 **English** · [繁體中文](README.zh-TW.md)
 
 A gacha roll predictor for the Japanese version of The Battle Cats
 
-Website: https://battle-cats-gacha.ruflein.workers.dev (in Chinese)
+Website: https://battle-cats-gacha.ruflein.workers.dev (in Chinese, named 喵戰轉蛋預報)
 
 ## Features
 
